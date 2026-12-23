@@ -29,7 +29,7 @@ ip a
 sudo suricata --build-info | head -n 30
 ```
 
-![Мережа та збірка Suricata](screenshots/img1.jpg)
+![Мережа та збірка Suricata](img1.jpg)
 
 ### Крок 2. Налаштування `HOME_NET` у `/etc/suricata/suricata.yaml`
 
@@ -59,7 +59,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml -i eth0
 sudo suricata -c /etc/suricata/suricata.yaml -i eth0 -v
 ```
 
-![Оновлення правил та перевірка конфігурації](screenshots/img2.jpg)
+![Оновлення правил та перевірка конфігурації](img2.jpg)
 
 ### Крок 4. Тестування базової активності та моніторинг `fast.log`
 
@@ -72,7 +72,7 @@ curl -A "curl/7.88.1" http://testmynids.org/uid/index.html
 
 У логах зафіксовано мережеву активність на `eth0` (зокрема алерт `ET INFO Possible Kali Linux hostname in DHCP Request Packet` на `192.168.66.254:67`).
 
-![Тестовий запит curl](screenshots/img3.png) ![Моніторинг fast.log](screenshots/img4.png)
+![Тестовий запит curl](img3.png) ![Моніторинг fast.log](img4.png)
 
 ### Крок 5. Аналіз структурованих логів EVE JSON через `jq`
 
@@ -84,7 +84,7 @@ sudo tail -n 50 /var/log/suricata/eve.json | jq 'select(.event_type=="stats")'
 
 У виводі підтверджено лічильники транзакцій протоколів (`http`, `dns_udp`, `ntp`, `dhcp`), стан `memcap` та `file_store`.
 
-![Логи EVE JSON через jq](screenshots/img5.png)
+![Логи EVE JSON через jq](img5.png)
 
 ### Крок 6. Створення локальних правил та 2 додаткових правил
 
@@ -107,7 +107,7 @@ alert http any any -> any any (msg:"Custom: Possible SQLi UNION SELECT in URI"; 
 * **`sid:10003`** — фіксує спроби встановлення SSH-з'єднання на порт `22` у межах `HOME_NET` за наявністю TCP-прапора `SYN` (`flags:S`).
 * **`sid:10004`** — аналізує HTTP-запити до сервера (`http.uri`) на наявність ключових слів `UNION` та `SELECT` без урахування регістру (`nocase`), що є типовою ознакою SQL-ін'єкції.
 
-![Вміст local.rules](screenshots/img6.png) ![Перелік файлів у /var/lib/suricata/rules](screenshots/img7.png)
+![Вміст local.rules](img6.png) ![Перелік файлів у /var/lib/suricata/rules](img7.png)
 
 ### Крок 7. Підключення `local.rules` у `suricata.yaml` та перезапуск
 
@@ -119,7 +119,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml -i eth0
 sudo systemctl restart suricata 2>/dev/null || (sudo pkill -x suricata; sudo suricata -c /etc/suricata/suricata.yaml -i eth0 -D)
 ```
 
-![Підключення local.rules у suricata.yaml](screenshots/img9.png)
+![Підключення local.rules у suricata.yaml](img9.png)
 
 ### Крок 8. Перевірка спрацювання правил у `/var/log/suricata/fast.log`
 
@@ -130,30 +130,12 @@ sudo systemctl restart suricata 2>/dev/null || (sudo pkill -x suricata; sudo sur
 * **`[1:10004:1]` (`Custom: Possible SQLi UNION SELECT in URI`)** — HTTP-запити з ознаками `UNION SELECT` у URI;
 * **`[1:2022973:1]`** — базова сигнатура Emerging Threats.
 
-![Спрацювання правил у fast.log](screenshots/img8.png)
+![Спрацювання правил у fast.log](img8.png)
 
 ---
 
-## 4. Структура репозиторію для завантаження на GitHub
 
-```text
-suricata-idps-lab/
-├── suricata_ids_report.md   # (або README.md)
-└── screenshots/
-    ├── img1.jpg
-    ├── img2.jpg
-    ├── img3.png
-    ├── img4.png
-    ├── img5.png
-    ├── img6.png
-    ├── img7.png
-    ├── img8.png
-    └── img9.png
-```
-
----
-
-## 5. Висновки
+## 4. Висновки
 
 1. Suricata `8.0.8` коректно працює на Kali Linux (`eth0`) та фіксує як базові сигнатури, так і статистику в форматі EVE JSON.
 2. Без явного підключення `local.rules` у `rule-files:` та перезапуску процесу нові сигнатури не активуються.
