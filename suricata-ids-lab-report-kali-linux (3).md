@@ -29,7 +29,7 @@ ip a
 sudo suricata --build-info | head -n 30
 ```
 
-![Мережа та збірка Suricata](img1.jpg)
+![Мережа та збірка Suricata](img1.png)
 
 ### Крок 2. Налаштування `HOME_NET` у `/etc/suricata/suricata.yaml`
 
@@ -59,7 +59,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml -i eth0
 sudo suricata -c /etc/suricata/suricata.yaml -i eth0 -v
 ```
 
-![Оновлення правил та перевірка конфігурації](img2.jpg)
+![Оновлення правил та перевірка конфігурації](img2.png)
 
 ### Крок 4. Тестування базової активності та моніторинг `fast.log`
 
